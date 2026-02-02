@@ -1,0 +1,84 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  SENIOR_DEV
+  JUNIOR_DEV
+}
+
+enum Environment {
+  DEV
+  PROD
+}
+
+model User {
+  id              String          @id @default(uuid())
+  email           String          @unique
+  passwordHash    String
+  role            Role            @default(JUNIOR_DEV)
+  mfaSecret       String?
+  resetOtp        String?
+  resetOtpExpiry  DateTime?
+  loginOtp        String?
+  loginOtpExpiry  DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  ownedProjects   Project[]       @relation("ProjectOwner")
+  memberships     ProjectMember[]
+  auditLogs       AuditLog[]
+}
+
+model Project {
+  id          String          @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  ownerId     String
+  owner       User            @relation("ProjectOwner", fields: [ownerId], references: [id])
+  members     ProjectMember[]
+  secrets     Secret[]
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+}
+
+model Secret {
+  id            String     @id @default(uuid())
+  keyName       String
+  ciphertext    String
+  iv            String
+  integrityHash String
+  environment   Environment @default(DEV)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id])
+  auditLogs     AuditLog[]
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String?
+  timestamp DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  secretId  String?
+  secret    Secret?  @relation(fields: [secretId], references: [id])
+}
