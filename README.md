@@ -1,6 +1,6 @@
-# KeyFortress
+# SecureKeyRing
 
-KeyFortress is a secure secret management system designed to help teams manage and share sensitive configuration data (like API keys and environment variables) securely.
+SecureKeyRing is a secure secret management system designed to help teams manage and share sensitive configuration data (like API keys and environment variables) securely.
 
 ## 🚀 Quick Start
 
